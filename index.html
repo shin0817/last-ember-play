@@ -24,7 +24,7 @@ small{color:#efc28c;max-width:84vw;overflow-wrap:anywhere}
 <main><canvas id="game" width="1280" height="720" tabindex="0"></canvas></main>
 <section><h1>마지막 불씨</h1><progress max="1" value="0"></progress><small>마을을 불러오는 중</small></section>
 <script>
-if(window===window.top || location.search!=='?play'){
+if(window===window.top || !new URLSearchParams(location.search).has('play')){
   // Rotate the entire child viewport so the browser also rotates touch coordinates.
   const stage=document.querySelector('main'),frame=document.createElement('iframe')
   frame.title='마지막 불씨'
@@ -37,7 +37,7 @@ if(window===window.top || location.search!=='?play'){
     frame.style.transform=w<h?'translateX('+w+'px) rotate(90deg)':'none'
   }
   fit()
-  frame.src='?play'
+  frame.src='?play&build=774e4ddee21607be'
   stage.replaceChildren(frame)
   new ResizeObserver(fit).observe(stage)
   window.expandGame=async function(){
