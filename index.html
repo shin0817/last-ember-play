@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#101c23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="game.webmanifest">
+<title>마지막 불씨</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#101c23;color:#ffe6b1;overflow:hidden;overscroll-behavior:none}
+body{font:600 16px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+main{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{width:100%;height:100%;display:block;outline:none}
+iframe{display:block;border:none;transform-origin:top left;position:absolute;top:0;left:0}
+section{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#392723,#101c23 65%);gap:18px}
+section[hidden]{display:none}
+h1{font-size:clamp(28px,5vw,48px);margin:0;letter-spacing:.04em;text-shadow:0 4px #6a2e1f}
+progress{margin:auto;width:min(64vw,320px);height:12px;accent-color:#ffab43}
+small{color:#efc28c;max-width:84vw;overflow-wrap:anywhere}
+</style>
+<main><canvas id="game" width="1280" height="720" tabindex="0"></canvas></main>
+<section><h1>마지막 불씨</h1><progress max="1" value="0"></progress><small>마을을 불러오는 중</small></section>
+<script>
+if(window===window.top || location.search!=='?play'){
+  // Rotate the entire child viewport so the browser also rotates touch coordinates.
+  const stage=document.querySelector('main'),frame=document.createElement('iframe')
+  frame.title='마지막 불씨'
+  frame.allow='fullscreen; autoplay'
+  document.querySelector('section').remove()
+  function fit(){
+    const w=stage.clientWidth,h=stage.clientHeight
+    frame.width=Math.max(w,h)
+    frame.height=Math.min(w,h)
+    frame.style.transform=w<h?'translateX('+w+'px) rotate(90deg)':'none'
+  }
+  fit()
+  frame.src='?play'
+  stage.replaceChildren(frame)
+  new ResizeObserver(fit).observe(stage)
+  window.expandGame=async function(){
+    if(!matchMedia('(pointer: coarse)').matches)return
+    const el=document.documentElement
+    try{
+      if(!document.fullscreenElement && document.fullscreenEnabled)await el.requestFullscreen({navigationUI:'hide'})
+      else if(document.webkitFullscreenEnabled && !document.webkitFullscreenElement)el.webkitRequestFullscreen()
+    }catch{}
+    try{await screen.orientation.lock('landscape')}catch{}
+  }
+}else{
+document.querySelector('main').style.inset='0'
+const screenCanvas=document.querySelector('canvas'),statusText=document.querySelector('small')
+screenCanvas.addEventListener('pointerup',()=>window.parent.expandGame?.(),{once:true})
+function failed(reason){
+  statusText.textContent='게임을 시작할 수 없어요. '+String(reason).slice(0,240)
+  console.error(reason)
+}
+const loader=document.createElement('script')
+loader.src='Build/EmberPages.loader.js'
+loader.onerror=()=>failed('서버 연결을 확인해 주세요.')
+loader.onload=()=>createUnityInstance(screenCanvas,{
+  dataUrl:'Build/EmberPages.data',
+  frameworkUrl:'Build/EmberPages.framework.js',
+  codeUrl:'Build/EmberPages.wasm',
+  companyName:'TheLastEmber',productName:'TheLastEmber',productVersion:'1',
+  devicePixelRatio:Math.min(window.devicePixelRatio||1,3,Math.sqrt(3600000/Math.max(1,innerWidth*innerHeight))),
+  autoSyncPersistentDataPath:true,streamingAssetsUrl:'StreamingAssets'
+},p=>{
+  document.querySelector('progress').value=p
+  statusText.textContent=p>=.9?'불씨를 깨우는 중…':'마을을 불러오는 중 · '+Math.round(p*100)+'%'
+}).then(()=>{document.querySelector('section').hidden=true;screenCanvas.focus()}).catch(failed)
+document.head.appendChild(loader)
+}
+</script>
+</html>

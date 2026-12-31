@@ -1,0 +1,10 @@
+{
+  "name":"마지막 불씨",
+  "short_name":"마지막 불씨",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"landscape",
+  "background_color":"#101c23",
+  "theme_color":"#101c23"
+}
