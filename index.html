@@ -37,7 +37,7 @@ if(window===window.top || !new URLSearchParams(location.search).has('play')){
     frame.style.transform=w<h?'translateX('+w+'px) rotate(90deg)':'none'
   }
   fit()
-  frame.src='?play&build=7b777a6a6a38bfa4'
+  frame.src='?play&build=629556fdc370e76b'
   stage.replaceChildren(frame)
   new ResizeObserver(fit).observe(stage)
   window.expandGame=async function(){
@@ -58,12 +58,12 @@ function failed(reason){
   console.error(reason)
 }
 const loader=document.createElement('script')
-loader.src='Build/EmberPages.loader.js?v=e5104efe9895ad1a'
+loader.src='Build/EmberPages.loader.js?v=bdfd3425ec7355ea'
 loader.onerror=()=>failed('서버 연결을 확인해 주세요.')
 loader.onload=()=>createUnityInstance(screenCanvas,{
-  dataUrl:'Build/EmberPages.data?v=b54c522f805b2b73',
+  dataUrl:'Build/EmberPages.data?v=7220067954aff75d',
   frameworkUrl:'Build/EmberPages.framework.js?v=e8b7925dc45b7156',
-  codeUrl:'Build/EmberPages.wasm?v=c22e30401b39fe6c',
+  codeUrl:'Build/EmberPages.wasm?v=8480b3e4ea621431',
   companyName:'TheLastEmber',productName:'TheLastEmber',productVersion:'1',
   devicePixelRatio:Math.min(window.devicePixelRatio||1,3,Math.sqrt(3600000/Math.max(1,innerWidth*innerHeight))),
   autoSyncPersistentDataPath:true,streamingAssetsUrl:'StreamingAssets'
